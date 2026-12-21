@@ -1,0 +1,417 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | PhishGuard AI</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="dashboard-body">
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <span class="brand-icon">🛡</span>
+            <span>PhishGuard <b>AI</b></span>
+        </div>
+
+        <p class="menu-label">MAIN MENU</p>
+
+        <nav class="side-nav">
+
+            <a href="/dashboard" class="side-link active">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="/" class="side-link">
+                <span>✉</span> Email Analyzer
+            </a>
+
+            <a href="/history" class="side-link">
+                <span>◷</span> Scan History
+            </a>
+
+        </nav>
+
+        <p class="menu-label">INTELLIGENCE</p>
+
+        <nav class="side-nav">
+            <a href="#analytics" class="side-link">
+                <span>▥</span> Threat Analytics
+            </a>
+
+            <a href="#performance" class="side-link">
+                <span>◈</span> Model Performance
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="system-status">
+                <span class="online-dot"></span>
+                System Online
+            </div>
+
+            <p>PhishGuard AI v1.0</p>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-main">
+
+        <header class="topbar">
+            <div>
+                <h2>Security Overview</h2>
+                <p>Monitor your email threat detection activity.</p>
+            </div>
+
+            <a href="/" class="new-scan-btn">
+                + New Email Scan
+            </a>
+        </header>
+
+
+        <!-- STATISTICS -->
+        <section class="stats-grid">
+
+            <div class="dashboard-card">
+                <div class="card-top">
+                    <span>Total Emails</span>
+                    <span class="card-icon blue">✉</span>
+                </div>
+                <h1>{{ total }}</h1>
+                <p>All analyzed emails</p>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-top">
+                    <span>Phishing Detected</span>
+                    <span class="card-icon red">⚠</span>
+                </div>
+                <h1>{{ phishing }}</h1>
+                <p>Threats identified</p>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-top">
+                    <span>Safe Emails</span>
+                    <span class="card-icon green">✓</span>
+                </div>
+                <h1>{{ safe }}</h1>
+                <p>Legitimate predictions</p>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-top">
+                    <span>Suspicious</span>
+                    <span class="card-icon yellow">!</span>
+                </div>
+                <h1>{{ suspicious }}</h1>
+                <p>Require attention</p>
+            </div>
+
+        </section>
+
+
+        <!-- CHARTS -->
+        <section class="chart-grid" id="analytics">
+
+            <div class="chart-card">
+                <div class="chart-heading">
+                    <div>
+                        <h3>Email Classification</h3>
+                        <p>Distribution of analyzed emails</p>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="emailChart"></canvas>
+                </div>
+            </div>
+
+
+            <div class="chart-card">
+                <div class="chart-heading">
+                    <div>
+                        <h3>Detection Activity</h3>
+                        <p>Email scans during the last 7 days</p>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="activityChart"></canvas>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- LINE CHART -->
+        <section class="chart-card full-chart">
+            <div class="chart-heading">
+                <div>
+                    <h3>Email Analysis Trends</h3>
+                    <p>Daily email analysis volume</p>
+                </div>
+            </div>
+
+            <div class="line-container">
+                <canvas id="trendChart"></canvas>
+            </div>
+        </section>
+
+
+        <!-- RECENT SCANS -->
+        <section class="chart-card recent-section">
+
+            <div class="chart-heading">
+                <div>
+                    <h3>Recent Email Scans</h3>
+                    <p>Latest analyzed emails</p>
+                </div>
+
+                <a href="/history">View All →</a>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Sender</th>
+                            <th>Subject</th>
+                            <th>Classification</th>
+                            <th>Risk Score</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in recent %}
+                        <tr>
+                            <td>{{ item.sender or 'Unknown' }}</td>
+                            <td>{{ item.subject or 'No Subject' }}</td>
+
+                            <td>
+                                <span class="table-status {{ item.result|lower }}">
+                                    {{ item.result }}
+                                </span>
+                            </td>
+
+                            <td>{{ item.score }}/100</td>
+                            <td>{{ item.created_at }}</td>
+                        </tr>
+
+                        {% else %}
+                        <tr>
+                            <td colspan="5">No email scans available yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+
+        <!-- MODEL PERFORMANCE -->
+        <section class="chart-card performance" id="performance">
+            <div>
+                <h3>Machine Learning Model</h3>
+                <p>Evaluation results from your saved test metrics.</p>
+            </div>
+
+            <div class="performance-grid">
+
+                <div>
+                    <span>Accuracy</span>
+                    <strong id="accuracy">--</strong>
+                </div>
+
+                <div>
+                    <span>Precision</span>
+                    <strong id="precision">--</strong>
+                </div>
+
+                <div>
+                    <span>Recall</span>
+                    <strong id="recall">--</strong>
+                </div>
+
+                <div>
+                    <span>F1 Score</span>
+                    <strong id="f1">--</strong>
+                </div>
+
+            </div>
+        </section>
+
+        <footer class="dashboard-footer">
+            PhishGuard AI | Intelligent Email Security System
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- CHART JAVASCRIPT -->
+<script>
+
+const labels = {{ dates|safe }};
+const dailyData = {{ daily_counts|safe }};
+
+const safe = {{ safe }};
+const phishing = {{ phishing }};
+const suspicious = {{ suspicious }};
+
+Chart.defaults.color = '#94a3b8';
+Chart.defaults.font.family = 'Inter, Arial';
+
+const commonOptions = {
+    responsive: true,
+    maintainAspectRatio: false
+};
+
+
+// DOUGHNUT CHART
+new Chart(document.getElementById('emailChart'), {
+    type: 'doughnut',
+
+    data: {
+        labels: ['Safe', 'Phishing', 'Suspicious'],
+
+        datasets: [{
+            data: [safe, phishing, suspicious],
+            backgroundColor: [
+                '#22c55e',
+                '#ef4444',
+                '#eab308'
+            ],
+            borderWidth: 0,
+            hoverOffset: 8
+        }]
+    },
+
+    options: {
+        ...commonOptions,
+        cutout: '72%',
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    padding: 20,
+                    usePointStyle: true
+                }
+            }
+        }
+    }
+});
+
+
+// BAR CHART
+new Chart(document.getElementById('activityChart'), {
+    type: 'bar',
+
+    data: {
+        labels: labels,
+
+        datasets: [{
+            label: 'Emails Analyzed',
+            data: dailyData,
+            backgroundColor: '#6366f1',
+            borderRadius: 7,
+            maxBarThickness: 35
+        }]
+    },
+
+    options: {
+        ...commonOptions,
+        plugins: {
+            legend: { display: false }
+        },
+        scales: {
+            x: {
+                grid: { display: false }
+            },
+            y: {
+                beginAtZero: true,
+                ticks: { precision: 0 },
+                grid: { color: '#263650' }
+            }
+        }
+    }
+});
+
+
+// LINE CHART
+new Chart(document.getElementById('trendChart'), {
+    type: 'line',
+
+    data: {
+        labels: labels,
+
+        datasets: [{
+            label: 'Email Activity',
+            data: dailyData,
+            borderColor: '#38bdf8',
+            backgroundColor: 'rgba(56,189,248,0.12)',
+            fill: true,
+            tension: 0.4,
+            pointRadius: 4
+        }]
+    },
+
+    options: {
+        ...commonOptions,
+        plugins: {
+            legend: { display: false }
+        },
+        scales: {
+            x: {
+                grid: { display: false }
+            },
+            y: {
+                beginAtZero: true,
+                ticks: { precision: 0 },
+                grid: { color: '#263650' }
+            }
+        }
+    }
+});
+
+
+// LOAD ACTUAL MODEL METRICS
+fetch('/api/model-metrics')
+    .then(response => response.json())
+    .then(data => {
+
+        if (!data.available) return;
+
+        document.getElementById('accuracy').textContent =
+            (data.accuracy * 100).toFixed(2) + '%';
+
+        document.getElementById('precision').textContent =
+            (data.precision * 100).toFixed(2) + '%';
+
+        document.getElementById('recall').textContent =
+            (data.recall * 100).toFixed(2) + '%';
+
+        document.getElementById('f1').textContent =
+            (data.f1_score * 100).toFixed(2) + '%';
+    });
+
+</script>
+
+</body>
+</html>

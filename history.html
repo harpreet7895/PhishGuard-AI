@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Email History - PhishGuard AI</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+    <h2>PhishGuard <span>AI</span></h2>
+    <div>
+        <a href="/">Analyzer</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/history">History</a>
+    </div>
+</nav>
+
+<main class="container">
+    <h1>Email Analysis History</h1>
+
+    <section class="panel table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Sender</th>
+                    <th>Subject</th>
+                    <th>Result</th>
+                    <th>Score</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in records %}
+                <tr>
+                    <td>{{ item.id }}</td>
+                    <td>{{ item.sender }}</td>
+                    <td>{{ item.subject }}</td>
+                    <td>{{ item.result }}</td>
+                    <td>{{ item.score }}/100</td>
+                    <td>{{ item.created_at }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6">No analysis history available.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishGuard AI - Email Analyzer</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+    <h2>PhishGuard <span>AI</span></h2>
+    <div>
+        <a href="/">Analyzer</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/history">History</a>
+    </div>
+</nav>
+
+<main class="container">
+
+    <section class="hero">
+        <p class="tag">AI-POWERED EMAIL SECURITY</p>
+        <h1>Detect Phishing <span>Emails</span></h1>
+        <p>Analyze suspicious emails using Machine Learning
+           and Natural Language Processing.</p>
+    </section>
+
+    <section class="panel">
+        <h2>Email Analysis</h2>
+        <p class="muted">Enter the email information below.</p>
+
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST">
+
+            <label>Sender Email</label>
+            <input type="text" name="sender"
+                   placeholder="example@domain.com"
+                   value="{{ sender or '' }}">
+
+            <label>Email Subject</label>
+            <input type="text" name="subject"
+                   placeholder="Enter email subject"
+                   value="{{ subject or '' }}">
+
+            <label>Email Body</label>
+            <textarea name="body" rows="8"
+                placeholder="Paste email content here...">{{ body or '' }}</textarea>
+
+            <button type="submit">Analyze Email</button>
+
+        </form>
+    </section>
+
+    {% if result %}
+    <section class="result">
+        <h2>Analysis Result</h2>
+
+        <div class="status {{ result|lower }}">
+            {{ result }}
+        </div>
+
+        <h3>Model phishing score: {{ score }}/100</h3>
+
+        <div class="progress">
+            <div style="width: {{ score }}%"></div>
+        </div>
+
+        <h3>Suspicious Indicators</h3>
+
+        {% if reasons %}
+            <ul>
+            {% for reason in reasons %}
+                <li>{{ reason }}</li>
+            {% endfor %}
+            </ul>
+        {% else %}
+            <p>No listed warning keywords were detected.</p>
+        {% endif %}
+
+        <p class="muted">
+            This is an automated prediction, not a guarantee.
+            Always verify important messages independently.
+        </p>
+    </section>
+    {% endif %}
+
+</main>
+
+<footer>
+    <p>PhishGuard AI | Academic Cybersecurity Capstone Project</p>
+</footer>
+
+</body>
+</html>
